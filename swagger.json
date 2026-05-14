@@ -1,0 +1,2427 @@
+openapi: 3.0.3
+
+info:
+  title: Kinto NFMS API
+  description: API based on the functional survey (dealership, Prospects, Quotations, Users, and Roles, including clients as a role)
+  version: 1.9.0
+
+servers:
+  - url: https://api.kinto.local/v1
+
+tags:
+  - name: Auth
+  - name: Dealership
+  - name: Prospects
+  - name: Quotations
+  - name: Proposal
+  - name: Users
+  - name: Roles
+
+paths:
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [Auth]
+      summary: User login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              example:
+                token: "jwt-token-example"
+                user: {
+                  "id": "u001",
+                   "dealershipId": "d002",
+                   "name": "Admin",
+                   "email": "email@email.com",
+                   "document": 4666646444,
+                   "role": "admin",
+                }
+                dealership: {
+                  "name": "Dealer SP",
+                  "email": "sp@dealer.com",
+                 "dealerNumber": "SP001",
+                 "status": "ACTIVE"
+                }
+  /auth/confirm-password:
+    post:
+      operationId: confirmPassword
+      tags: [Auth]
+      summary: User Confirm
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: confirm password successful
+  /auth/forgot-password:
+    post:
+      operationId: forgotPassword
+      tags: [Auth]
+      summary: Password recovery
+      requestBody:
+        required: true
+        content:
+          application/json:
+            example:
+              email: user@kinto.com
+      responses:
+        '200':
+          description: Email sent
+
+  /dealership:
+    post:
+      operationId: createDealer
+      tags: [Dealership]
+      summary: Create dealer
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DealerCreate'
+      responses:
+        '201':
+          description: Dealer created
+    get:
+      operationId: listdealership
+      tags: [Dealership]
+      summary: List dealership
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: List of dealership
+          content:
+            application/json:
+              example:
+                data:
+                  - id: d001
+                    name: Dealer SP
+                    email: sp@dealer.com
+                    dealerNumber: SP001
+                    location: São Paulo
+                    status: ACTIVE
+
+  /dealership/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    put:
+      operationId: updateDealer
+      tags: [Dealership]
+      summary: Update dealer
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DealerCreate'
+      responses:
+        '200':
+          description: Dealer updated
+    delete:
+      operationId: deleteDealer
+      tags: [Dealership]
+      summary: Delete dealer
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Deleted
+    get:
+      operationId: getDealer
+      tags: [Dealership]
+      summary: Get dealer
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Get Dealer by ID
+          content:
+            application/json:
+              example:
+                data:
+                  - id: d001
+                    name: Dealer SP
+                    email: sp@dealer.com
+                    location: São Paulo
+                    dealerNumber: SP001
+                    status: ACTIVE
+  /dealership/{id}/users:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getUsersDealer
+      tags: [Dealership]
+      summary: Get users by dealer
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Get Dealer by ID
+          content:
+            application/json:
+              example:
+                data:
+                  - id: u001
+                    dealershipId: d002
+                    name: Admin
+                    email: email@email.com
+                    document: 4666646444
+                    role: admin
+                    status: ACTIVE
+                  - id: u001
+                    dealershipId: d002
+                    name: Admin
+                    email: email@email.com
+                    document: 4666646444
+                    role: admin
+                    status: ACTIVE
+  /dealership/{id}/{userId}/users:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getUsersByDealerAdmin
+      tags: [Dealership]
+      summary: Get users by dealer admin
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Get Dealer by ID
+          content:
+            application/json:
+              example:
+                data:
+                  - id: u001
+                    dealershipId: d002
+                    name: Admin
+                    email: email@email.com
+                    document: 4666646444
+                    role: admin
+                    status: ACTIVE
+                  - id: u001
+                    dealershipId: d002
+                    name: Admin
+                    email: email@email.com
+                    document: 4666646444
+                    role: admin
+                    status: ACTIVE
+  /prospects:
+    post:
+      operationId: createProspect
+      tags: [Prospects]
+      summary: Create prospect
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProspectCreate'
+      responses:
+        '201':
+          description: Created
+    get:
+      operationId: listProspects
+      tags: [Prospects]
+      summary: List prospects
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: List of prospects
+          content:
+            application/json:
+              example:
+                data:
+                  - id: p001
+                    userId: u002
+                    dealershipId: "d003"
+                    clientId: "c001"
+                    baseMonth: "2025-01"
+                    supplier: "Supplier X"
+                    vehicleAntiquityAtPurchase: "0KM"
+                    proposal: "PROP-001"
+                    salesRep: "John Doe"
+                    dealerOrKinto: "Dealer SP"
+                    industry: "Agriculture"
+                    quantityRequested: 10
+                    requestDate: "2025-12-01"
+                    reason: "ALTA"
+                    discountOrSurcharge: "0%"
+                    accessories: "None"
+                    priceUpdateIndex: "IPCA"
+                    deliveryPriceUpdateCondition: "Standard"
+                    user: {
+                     "name": "Rogerio",
+                     "document": "001"
+                    }
+                    dealership: {
+                      "name": "Dealership",
+                      "email": "dealership@kinto.com.br",
+                      "location": "São Paulo"
+                    }
+                    client: {
+                      "id": "d001",
+                      "cuit": "30-12345678-9",
+                      "companyName": "Transporte Silva Ltda",
+                      "legalName": "Silva Transportes e Logística LTDA",
+                      "clientType": "Governo",
+                      "industry": "Logística",
+                       "kind": "fleet"
+                    }
+                    status: "lead_active"
+                    qualification: "low"
+                    updateAt: "2026-01-01"
+                    
+
+
+  /prospects/user:
+    get:
+      operationId: listProspectsByUser
+      tags: [Prospects]
+      summary: List prospects associated with one or more users
+      security:
+        - bearerAuth: []
+
+      parameters:
+        - name: userIds
+          in: query
+          required: false
+          description: |
+            Filter prospects by one or more user IDs.
+            Multiple values can be provided.
+            Example: userIds=u001,u002,u003
+          schema:
+            type: array
+            items:
+              type: string
+        - name: dealershipIds
+          in: query
+          required: false
+          description: |
+            Filter prospects by one or more dealership IDs.
+            Multiple values can be provided.
+            Example: dealershipIds=d001,d002,d003
+          schema:
+            type: array
+            items:
+              type: string
+
+      responses:
+        '200':
+          description: List of prospects for the specified users
+          content:
+            application/json:
+              example:
+                data:
+                  - id: p002
+                    userId: u002
+                    dealershipId: "d003"
+                    clientId: "c001"
+                    baseMonth: "2025-02"
+                    supplier: "Supplier Y"
+                    vehicleAntiquityAtPurchase: "Used"
+                    proposal: "PROP-002"
+                    salesRep: "Jane Smith"
+                    dealerOrKinto: "Dealer RJ"
+                    industry: "Mining"
+                    quantityRequested: 5
+                    requestDate: "2025-12-05"
+                    reason: "RECOTIZACION"
+                    discountOrSurcharge: "5%"
+                    accessories: "Roof Rack"
+                    priceUpdateIndex: "IPCA"
+                    deliveryPriceUpdateCondition: "Adjusted"
+                    user: {
+                     name: "Rogerio",
+                     document: "001"
+                    }
+                    client: {
+                      "id": "d001",
+                      "cuit": "30-12345678-9",
+                      "companyName": "Transporte Silva Ltda",
+                      "legalName": "Silva Transportes e Logística LTDA",
+                      "clientType": "Governo",
+                      "industry": "Logística",
+                       "kind": "fleet"
+                    }
+                    status: "lead_active"
+                    qualification: "low"
+                    updateAt: "2026-01-01"
+  /prospects/dealership/{dealerId}:
+    parameters:
+      - name: dealerId
+        in: path
+        required: true
+        schema:
+          type: string
+
+    get:
+      operationId: listProspectsByDealer
+      tags: [Prospects]
+      summary: List prospects associated with a dealer
+      security:
+        - bearerAuth: []
+
+      responses:
+        '200':
+          description: List of prospects for a specific dealer
+          content:
+            application/json:
+              example:
+                data:
+                  - id: p002
+                    userId: u002
+                    dealershipId: "d003"
+                    clientId: "c001"
+                    baseMonth: "2025-02"
+                    supplier: "Supplier Y"
+                    vehicleAntiquityAtPurchase: "Used"
+                    proposal: "PROP-002"
+                    salesRep: "Jane Smith"
+                    dealerOrKinto: "Dealer RJ"
+                    industry: "Mining"
+                    quantityRequested: 5
+                    requestDate: "2025-12-05"
+                    reason: "RECOTIZACION"
+                    discountOrSurcharge: "5%"
+                    accessories: "Roof Rack"
+                    priceUpdateIndex: "IPCA"
+                    deliveryPriceUpdateCondition: "Adjusted"
+                    user: {
+                     name: "Rogerio",
+                     document: "001"
+                    }
+                    client: {
+                      "id": "d001",
+                      "cuit": "30-12345678-9",
+                      "companyName": "Transporte Silva Ltda",
+                      "legalName": "Silva Transportes e Logística LTDA",
+                      "clientType": "Governo",
+                      "industry": "Logística",
+                       "kind": "fleet"
+                    }
+                    status: "lead_active"
+                    qualification: "low"
+                    updateAt: "2026-01-01"
+
+ 
+
+  /prospects/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string      
+    put:
+      operationId: updateProspect
+      tags: [Prospects]
+      summary: Update prospect with detailed data
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProspectUpdate'
+      responses:
+        '200':
+          description: Updated
+    delete:
+      operationId: deleteProspect
+      tags: [Prospects]
+      summary: Delete prospect
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Deleted
+    get:
+      operationId: getProspect
+      tags: [Prospects]
+      summary: Get prospects
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: get prospect
+          content:
+            application/json:
+              example:
+                data:
+                    id: p001
+                    userId: u002
+                    clienId: "c001"
+                    dealershipId: "d003"
+                    baseMonth: "2025-01"
+                    supplier: "Supplier X"
+                    vehicleAntiquityAtPurchase: "0KM"
+                    proposal: "PROP-001"
+                    salesRep: "John Doe"
+                    dealerOrKinto: "Dealer SP"
+                    industry: "Agriculture"
+                    quantityRequested: 10
+                    requestDate: "2025-12-01"
+                    reason: "ALTA"
+                    discountOrSurcharge: "0%"
+                    accessories: "None"
+                    priceUpdateIndex: "IPCA"
+                    deliveryPriceUpdateCondition: "Standard"
+                    user: {
+                     "name": "Rogerio",
+                     "document": "001"
+                    }
+                    dealership: {
+                      "name": "Dealership",
+                      "email": "dealership@kinto.com.br",
+                      "location": "São Paulo"
+                    }
+                    client: {
+                      "id": "c001",
+                      "cuit": "30-12345678-9",
+                      "companyName": "Transporte Silva Ltda",
+                      "legalName": "Silva Transportes e Logística LTDA",
+                      "clientType": "Governo",
+                      "industry": "Logística",
+                       "kind": "fleet"
+                    }
+                    status: "lead_active"
+                    qualification: "low"
+                    updateAt: "2026-01-01"      
+
+  /quotations:
+    post:
+      operationId: createQuotation
+      tags: [Quotations]
+      summary: Create quotation
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuotationCreate'
+      responses:
+        '201':
+          description: Created
+    get:
+      operationId: listQuotations
+      tags: [Quotations]
+      summary: List quotations
+      security:
+        - bearerAuth: []
+
+      parameters:
+        # Filter by Prospect ID
+        - name: prospectId
+          in: query
+          required: false
+          description: Filter quotations by prospect identifier
+          schema:
+            type: string
+
+        # Filter by Quotation Status
+        - name: status
+          in: query
+          required: false
+          description: Filter quotations by quotation status
+          schema:
+            type: string
+            enum:
+              - DRAFT
+              - IN_REVIEW
+              - APPROVED
+              - REJECTED
+              - EXPIRED
+        # =========================
+        # Vehicle - Identification
+        # =========================
+        - name: itemVehicleModel
+          in: query
+          schema:
+            type: string
+          description: Filter by vehicle model
+
+        - name: itemVehicleModelVersion
+          in: query
+          schema:
+            type: string
+
+        - name: itemVehicleModelYear
+          in: query
+          schema:
+            type: integer
+
+        - name: itemVehicleManufactureYear
+          in: query
+          schema:
+            type: integer
+
+        - name: itemVehicleSapMaterial
+          in: query
+          schema:
+            type: string
+
+        # =========================
+        # Vehicle - Aesthetics
+        # =========================
+        - name: itemVehicleColor
+          in: query
+          schema:
+            type: string
+
+        - name: itemVehiclePaintType
+          in: query
+          schema:
+            type: string
+            enum: [SOLID, METALLIC, PEARL]
+
+        - name: itemVehicleLicensePlateEnding
+          in: query
+          schema:
+            type: string
+
+        # =========================
+        # Vehicle - Armoring
+        # =========================
+        - name: itemVehicleArmored
+          in: query
+          schema:
+            type: boolean
+
+        - name: itemVehicleArmoringLevel
+          in: query
+          schema:
+            type: string
+
+        # =========================
+        # Vehicle - Tires
+        # =========================
+        - name: itemVehicleTireModel
+          in: query
+          schema:
+            type: string
+
+        - name: itemVehicleTireReplacementQty
+          in: query
+          schema:
+            type: integer
+
+        # =========================
+        # Usage Details
+        # =========================
+        - name: itemContractTermMonths
+          in: query
+          schema:
+            type: integer
+
+        - name: itemQuantity
+          in: query
+          schema:
+            type: integer
+
+        - name: itemMileageAllowanceKmPerMonth
+          in: query
+          schema:
+            type: integer
+
+        - name: itemUsageType
+          in: query
+          schema:
+            type: string
+            enum: [URBAN, SEVERE, COMMERCIAL]
+
+        - name: itemCirculationRegion
+          in: query
+          schema:
+            type: string
+
+        # =========================
+        # Services & Logistics
+        # =========================
+        - name: itemInsuranceType
+          in: query
+          schema:
+            type: string
+            enum: [ALL_RISK, CONVENTIONAL, NONE]
+
+        - name: itemReserveVehicle
+          in: query
+          schema:
+            type: boolean
+
+        - name: itemPickUpAndDelivery
+          in: query
+          schema:
+            type: boolean
+
+        - name: itemAssistance24h
+          in: query
+          schema:
+            type: boolean
+
+        - name: itemFullTelemetry
+          in: query
+          schema:
+            type: boolean
+
+        - name: itemVehicleDeliveryLocation
+          in: query
+          schema:
+            type: string
+
+        # =========================
+        # Financials
+        # =========================
+        - name: itemMonthlyFeeMin
+          in: query
+          schema:
+            type: number
+            format: double
+          description: Minimum monthly fee
+
+        - name: itemMonthlyFeeMax
+          in: query
+          schema:
+            type: number
+            format: double
+          description: Maximum monthly fee
+
+        - name: itemInterestRate
+          in: query
+          schema:
+            type: number
+            format: double
+
+        # =========================
+        # Control
+        # =========================
+        - name: itemQuotationItemId
+          in: query
+          schema:
+            type: string
+
+        - name: itemItemStatus
+          in: query
+          schema:
+            type: string
+            enum: [IN_CONFIGURATION, IN_REVIEW, VALIDATED, UNAVAILABLE]
+
+      responses:
+        '200':
+          description: List of quotations
+          content:
+            application/json:
+              example:
+                data:
+                  id: q001
+                  prospectId: p001
+                  proposalId: PROP-001
+                  dealerDn: "Dealer SP"
+
+                  modelAndVersion: "Hilux 2025"
+                  model: "Hilux"
+                  quotedSAPMaterial: "MAT-001"
+                  mileage: 0
+                  contractDuration: "36 months"
+                  usage: "Corporate"
+                  maintenanceType: "Full"
+                  zone: "SP"
+                  deliveryPlace: "Dealer SP"
+                  vehicleAntiquityAtPurchase: "0KM"
+                  discountOnUsed: "5%"
+                  paymentCondition: "Standard 30 days"
+                  adjustmentTime: "30 days"
+                  earlyTermination: "6 months notice"
+                  freeMileage: "1000 km/month"
+                  documentControl: "Verified"
+                  genuineAccessories: "Included"
+                  nonGenuineAccessories: "0"
+                  unitPublicPrice: 50000
+                  quantityCoversConsumables: 4
+                  quantityReplacementCovers: 4
+                  ttlCoversForPrice: 4
+                  kmForCoverReplacement: 1000
+                  consumables: "Oil, Filters"
+                  substituteVehicle: true
+                  status: IN_REVIEW
+
+                  items:
+                    vehicle:
+                      identification:
+                        model: "Hilux"
+                        modelVersion: "Toyota Hilux SRX"
+                        modelYear: 2023
+                        manufactureYear: 2023
+                        quotedSAPMaterial: "MAT-001"
+
+                      aesthetics:
+                        color: "White"
+                        paintType: "METALLIC" # SOLID | METALLIC | PEARL
+                        licensePlateEnding: "5"
+
+                      armoring:
+                        enabled: false
+                        level: null
+
+                      accessories:
+                        - name: "Protetor de Caçamba"
+                          category: "KINTO_SHARE"
+                          unitValue: 3200
+
+                      tires:
+                        replacementQuantity: 5
+                        model: "All-Terrain"
+
+                      valuation:
+                        tableValue: 285000
+                        unitPublicPrice: 50000
+                        discountOnUsed: "5%"
+
+                    usageDetails:
+                      contractTermMonths: 48
+                      quantity: 5
+                      mileageAllowanceKmPerMonth: 1500
+                      usageType: "COMMERCIAL" # URBAN | SEVERE | COMMERCIAL
+                      circulationRegion: "SP Capital"
+
+                    servicesAndLogistics:
+                      insurance:
+                        type: "ALL_RISK"
+                        deductible: true
+                      reserveVehicle: true
+                      pickUpAndDelivery: true
+                      assistance24h: true
+                      fullTelemetry: true
+                      vehicleDeliveryLocation: "Dealer SP"
+
+                    financials:
+                      monthlyFee: 6100
+                      downPayment: 0
+                      interestRate: 1.45
+                      vpa: 0
+
+                    control:
+                      quotationItemId: "QI-0002"
+                      quantity: 5
+                      status: "IN_CONFIGURATION"
+
+                        
+
+
+  /quotations/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getQuotationById
+      tags: [Quotations]
+      summary: Get quotation details
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Details of a quotation
+          content:
+            application/json:
+              example:
+                id: q001
+                prospectId: p001
+                proposalId: PROP-001
+                dealerDn: "Dealer SP"
+
+                modelAndVersion: "Hilux 2025"
+                model: "Hilux"
+                quotedSAPMaterial: "MAT-001"
+                mileage: 0
+                contractDuration: "36 months"
+                usage: "Corporate"
+                maintenanceType: "Full"
+                zone: "SP"
+                deliveryPlace: "Dealer SP"
+                vehicleAntiquityAtPurchase: "0KM"
+                discountOnUsed: "5%"
+                paymentCondition: "Standard 30 days"
+                adjustmentTime: "30 days"
+                earlyTermination: "6 months notice"
+                freeMileage: "1000 km/month"
+                documentControl: "Verified"
+                genuineAccessories: "Included"
+                nonGenuineAccessories: "0"
+                unitPublicPrice: 50000
+                quantityCoversConsumables: 4
+                quantityReplacementCovers: 4
+                ttlCoversForPrice: 4
+                kmForCoverReplacement: 1000
+                consumables: "Oil, Filters"
+                substituteVehicle: true
+                status: IN_REVIEW
+
+                items:
+                  vehicle:
+                    identification:
+                      model: "Hilux"
+                      modelVersion: "Toyota Hilux SRX"
+                      modelYear: 2023
+                      manufactureYear: 2023
+                      quotedSAPMaterial: "MAT-001"
+
+                    aesthetics:
+                      color: "White"
+                      paintType: "METALLIC" # SOLID | METALLIC | PEARL
+                      licensePlateEnding: "5"
+
+                    armoring:
+                      enabled: false
+                      level: null
+
+                    accessories:
+                      - name: "Protetor de Caçamba"
+                        category: "KINTO_SHARE"
+                        unitValue: 3200
+
+                    tires:
+                      replacementQuantity: 5
+                      model: "All-Terrain"
+
+                    valuation:
+                      tableValue: 285000
+                      unitPublicPrice: 50000
+                      discountOnUsed: "5%"
+
+                  usageDetails:
+                    contractTermMonths: 48
+                    quantity: 5
+                    mileageAllowanceKmPerMonth: 1500
+                    usageType: "COMMERCIAL" # URBAN | SEVERE | COMMERCIAL
+                    circulationRegion: "SP Capital"
+
+                  servicesAndLogistics:
+                    insurance:
+                      type: "ALL_RISK"
+                      deductible: true
+                    reserveVehicle: true
+                    pickUpAndDelivery: true
+                    assistance24h: true
+                    fullTelemetry: true
+                    vehicleDeliveryLocation: "Dealer SP"
+
+                  financials:
+                    monthlyFee: 6100
+                    downPayment: 0
+                    interestRate: 1.45
+                    vpa: 0
+
+                  control:
+                    quotationItemId: "QI-0002"
+                    quantity: 5
+                    status: "IN_CONFIGURATION"
+
+    put:
+      operationId: updateQuotation
+      tags: [Quotations]
+      summary: Update quotation
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuotationUpdate'
+      responses:
+        '200':
+          description: Updated
+    delete:
+      operationId: deleteQuotation
+      tags: [Quotations]
+      summary: Delete quotation
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Deleted
+
+  /quotations/{id}/send-to-pricing:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          
+    post:
+      operationId: sendQuotationToPricing
+      tags: [Quotations]
+      summary: Send quotation to pricing
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuotationUpdate'
+      responses:
+        '201':
+          description: Created
+
+  /quotations/{id}/convert-to-proposal:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: convertQuotationToProposal
+      tags: [Quotations]
+      summary: Convert quotation to proposal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Quotation converted to proposal
+          content:
+            application/json:
+              example:
+                id: q001
+                status: CONVERTED
+  /proposal/{id}:
+    get:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      operationId: listProposal
+      tags: [Proposal]
+      summary: List users
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Dealer proposal, quotation and logistics tracking information
+          content:
+            application/json:
+              example:
+                # 1. Proposal Identification (Reference Keys)
+                proposalId: "PROP-2024-000123"
+                proposalFolioNumber: "FOL-000123"
+                quotationId: "QUO-2024-00987"
+                customerLegalName: "ACME Logistics S.A."
+                customerTaxDocument: "30-71234567-9"
+
+                # Integration and Contract References
+                contractCode: "CTR-987654"
+                fmsOrderId: "FMS-456789"
+                vin: "9BRBD48A0K1234567"
+
+                # 2. Proposal Commercial and Document Status
+                proposalStatus:
+                  code: "IN_SIGNATURE"
+                  description: "Proposal sent and currently pending signature"
+                  possibleStatuses:
+                    - SENT_TO_CUSTOMER
+                    - IN_SIGNATURE
+                    - SIGNED
+                    - EXPIRED
+                    - CANCELLED
+
+                proposalExpirationDate: "2024-04-30"
+
+                # 3. Financial and Technical Summary
+                financialSummary:
+                  totalMonthlyFee: 125000.50
+                  currency: "ARS"
+                  totalVehicles: 12
+                  vehicleMix: "10x Hilux SRX, 2x Corolla XEI"
+                  averageContractTermMonths: 36
+
+                # 4. Proposal File Management and Audit Logs
+                proposalDocument:
+                  pdfDownloadUrl: "https://api.kinto.local/files/proposals/PROP-2024-000123.pdf"
+                  version: "V2"
+                  createdByUser:
+                    userId: "u045"
+                    name: "Juan Pérez"
+                  generationDateTime: "2024-03-20T14:32:00Z"
+
+                # 5. Operational Lifecycle Status (Logistics Tracking)
+                operationalStatus:
+                  code: "AVAILABLE_FOR_PICKUP"
+                  description: "Vehicle available for pickup at dealer"
+                  lifecycleStages:
+                    - CONTRACT_SIGNATURE
+                    - VEHICLE_INVOICING
+                    - LOGISTICS_PREPARATION
+                    - VEHICLE_TRANSPORT
+                    - AVAILABLE_FOR_PICKUP
+
+                # 6. Dates and SLA Tracking
+                dates:
+                  contractSignatureDate: "2024-03-25"
+                  estimatedDeliveryDate: "2024-04-10"
+                  invoicingDate: "2024-03-28"
+                  availabilityDate: "2024-04-08"
+
+                # 7. Vehicle and Logistics Information
+                vehicle:
+                  model: "Toyota Hilux"
+                  version: "SRX 4x4 AT"
+                  licensePlate: "AB123CD"
+
+                delivery:
+                  deliveryDealerDn: "DN-045"
+                  deliveryDealerName: "Toyota Dealer Buenos Aires"
+                  currentLocation: "Dealer Yard - Buenos Aires"
+
+                # 8. Filtering and Navigation Metadata (UI Support)
+                filtersMetadata:
+                  filterByProposalStatus: true
+                  filterByOperationalStatus: true
+                  filterByPeriod:
+                    enabled: true
+                    supportedGranularity:
+                      - MONTH
+                      - YEAR
+                  globalSearch:
+                    enabled: true
+                    searchableFields:
+                      - proposalId
+                      - proposalFolioNumber
+                      - customerLegalName
+  /proposals/dealership/{dealershipId}:
+    get:
+      operationId: listProposalsByDealer
+      tags: [Proposal]
+      summary: List proposals by dealer
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: dealershipId
+          in: path
+          required: true
+          schema:
+            type: string
+
+        # Filter by Proposal Status
+        - name: proposalStatus
+          in: query
+          required: false
+          description: Filter proposals by commercial proposal status
+          schema:
+            type: string
+            enum:
+              - SENT_TO_CUSTOMER
+              - IN_SIGNATURE
+              - SIGNED
+              - EXPIRED
+              - CANCELLED
+
+        # Filter by Operational Status
+        - name: operationalStatus
+          in: query
+          required: false
+          description: Filter proposals by operational lifecycle status
+          schema:
+            type: string
+            enum:
+              - CONTRACT_SIGNATURE
+              - VEHICLE_INVOICING
+              - LOGISTICS_PREPARATION
+              - VEHICLE_TRANSPORT
+              - AVAILABLE_FOR_PICKUP
+
+        # Filter by Period (MONTH / YEAR)
+        - name: periodType
+          in: query
+          required: false
+          description: Defines the period granularity for filtering proposals
+          schema:
+            type: string
+            enum:
+              - MONTH
+              - YEAR
+
+        - name: periodValue
+          in: query
+          required: false
+          description: |
+            Period value according to periodType.
+            Examples:
+            - MONTH: 2024-03
+            - YEAR: 2024
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Dealer proposal, quotation and logistics tracking information
+          content:
+            application/json:
+              example:
+                # 1. Proposal Identification (Reference Keys)
+                proposalId: "PROP-2024-000123"
+                proposalFolioNumber: "FOL-000123"
+                quotationId: "QUO-2024-00987"
+                customerLegalName: "ACME Logistics S.A."
+                customerTaxDocument: "30-71234567-9"
+
+                # Integration and Contract References
+                contractCode: "CTR-987654"
+                fmsOrderId: "FMS-456789"
+                vin: "9BRBD48A0K1234567"
+
+                # 2. Proposal Commercial and Document Status
+                proposalStatus:
+                  code: "IN_SIGNATURE"
+                  description: "Proposal sent and currently pending signature"
+                  possibleStatuses:
+                    - SENT_TO_CUSTOMER
+                    - IN_SIGNATURE
+                    - SIGNED
+                    - EXPIRED
+                    - CANCELLED
+
+                proposalExpirationDate: "2024-04-30"
+
+                # 3. Financial and Technical Summary
+                financialSummary:
+                  totalMonthlyFee: 125000.50
+                  currency: "ARS"
+                  totalVehicles: 12
+                  vehicleMix: "10x Hilux SRX, 2x Corolla XEI"
+                  averageContractTermMonths: 36
+
+                # 4. Proposal File Management and Audit Logs
+                proposalDocument:
+                  pdfDownloadUrl: "https://api.kinto.local/files/proposals/PROP-2024-000123.pdf"
+                  version: "V2"
+                  createdByUser:
+                    userId: "u045"
+                    name: "Juan Pérez"
+                  generationDateTime: "2024-03-20T14:32:00Z"
+
+                # 5. Operational Lifecycle Status (Logistics Tracking)
+                operationalStatus:
+                  code: "AVAILABLE_FOR_PICKUP"
+                  description: "Vehicle available for pickup at dealer"
+                  lifecycleStages:
+                    - CONTRACT_SIGNATURE
+                    - VEHICLE_INVOICING
+                    - LOGISTICS_PREPARATION
+                    - VEHICLE_TRANSPORT
+                    - AVAILABLE_FOR_PICKUP
+
+                # 6. Dates and SLA Tracking
+                dates:
+                  contractSignatureDate: "2024-03-25"
+                  estimatedDeliveryDate: "2024-04-10"
+                  invoicingDate: "2024-03-28"
+                  availabilityDate: "2024-04-08"
+
+                # 7. Vehicle and Logistics Information
+                vehicle:
+                  model: "Toyota Hilux"
+                  version: "SRX 4x4 AT"
+                  licensePlate: "AB123CD"
+
+                delivery:
+                  deliveryDealerDn: "DN-045"
+                  deliveryDealerName: "Toyota Dealer Buenos Aires"
+                  currentLocation: "Dealer Yard - Buenos Aires"
+
+                # 8. Filtering and Navigation Metadata (UI Support)
+                filtersMetadata:
+                  filterByProposalStatus: true
+                  filterByOperationalStatus: true
+                  filterByPeriod:
+                    enabled: true
+                    supportedGranularity:
+                      - MONTH
+                      - YEAR
+                  globalSearch:
+                    enabled: true
+                    searchableFields:
+                      - proposalId
+                      - proposalFolioNumber
+                      - customerLegalName
+  /proposals/user/{userId}:
+    get:
+      operationId: listProposalsByUser
+      tags: [Proposal]
+      summary: List proposals by user
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+
+        # Filter by Proposal Status
+        - name: proposalStatus
+          in: query
+          required: false
+          description: Filter proposals by commercial proposal status
+          schema:
+            type: string
+            enum:
+              - SENT_TO_CUSTOMER
+              - IN_SIGNATURE
+              - SIGNED
+              - EXPIRED
+              - CANCELLED
+
+        # Filter by Operational Status
+        - name: operationalStatus
+          in: query
+          required: false
+          description: Filter proposals by operational lifecycle status
+          schema:
+            type: string
+            enum:
+              - CONTRACT_SIGNATURE
+              - VEHICLE_INVOICING
+              - LOGISTICS_PREPARATION
+              - VEHICLE_TRANSPORT
+              - AVAILABLE_FOR_PICKUP
+
+        # Filter by Period (MONTH / YEAR)
+        - name: periodType
+          in: query
+          required: false
+          description: Defines the period granularity for filtering proposals
+          schema:
+            type: string
+            enum:
+              - MONTH
+              - YEAR
+
+        - name: periodValue
+          in: query
+          required: false
+          description: |
+            Period value according to periodType.
+            Examples:
+            - MONTH: 2024-03
+            - YEAR: 2024
+          schema:
+            type: string
+
+      responses:
+        '200':
+          description: Dealer proposal, quotation and logistics tracking information
+          content:
+            application/json:
+              example:
+                proposalId: "PROP-2024-000123"
+                proposalFolioNumber: "FOL-000123"
+                quotationId: "QUO-2024-00987"
+                customerLegalName: "ACME Logistics S.A."
+                customerTaxDocument: "30-71234567-9"
+
+                contractCode: "CTR-987654"
+                fmsOrderId: "FMS-456789"
+                vin: "9BRBD48A0K1234567"
+
+                proposalStatus:
+                  code: "IN_SIGNATURE"
+                  description: "Proposal sent and currently pending signature"
+                  possibleStatuses:
+                    - SENT_TO_CUSTOMER
+                    - IN_SIGNATURE
+                    - SIGNED
+                    - EXPIRED
+                    - CANCELLED
+
+                proposalExpirationDate: "2024-04-30"
+
+                financialSummary:
+                  totalMonthlyFee: 125000.50
+                  currency: "ARS"
+                  totalVehicles: 12
+                  vehicleMix: "10x Hilux SRX, 2x Corolla XEI"
+                  averageContractTermMonths: 36
+
+                proposalDocument:
+                  pdfDownloadUrl: "https://api.kinto.local/files/proposals/PROP-2024-000123.pdf"
+                  version: "V2"
+                  createdByUser:
+                    userId: "u045"
+                    name: "Juan Pérez"
+                  generationDateTime: "2024-03-20T14:32:00Z"
+
+                operationalStatus:
+                  code: "AVAILABLE_FOR_PICKUP"
+                  description: "Vehicle available for pickup at dealer"
+                  lifecycleStages:
+                    - CONTRACT_SIGNATURE
+                    - VEHICLE_INVOICING
+                    - LOGISTICS_PREPARATION
+                    - VEHICLE_TRANSPORT
+                    - AVAILABLE_FOR_PICKUP
+
+                dates:
+                  contractSignatureDate: "2024-03-25"
+                  estimatedDeliveryDate: "2024-04-10"
+                  invoicingDate: "2024-03-28"
+                  availabilityDate: "2024-04-08"
+
+                vehicle:
+                  model: "Toyota Hilux"
+                  version: "SRX 4x4 AT"
+                  licensePlate: "AB123CD"
+
+                delivery:
+                  deliveryDealerDn: "DN-045"
+                  deliveryDealerName: "Toyota Dealer Buenos Aires"
+                  currentLocation: "Dealer Yard - Buenos Aires"
+
+                filtersMetadata:
+                  filterByProposalStatus: true
+                  filterByOperationalStatus: true
+                  filterByPeriod:
+                    enabled: true
+                    supportedGranularity:
+                      - MONTH
+                      - YEAR
+                  globalSearch:
+                    enabled: true
+                    searchableFields:
+                      - proposalId
+                      - proposalFolioNumber
+                      - customerLegalName
+  /users:
+    post:
+      operationId: createUser
+      tags: [Users]
+      summary: Create user (including clients as role)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserCreate'
+      responses:
+        '201':
+          description: Created
+    get:
+      operationId: listUsers
+      tags: [Users]
+      summary: List users
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: List
+          content:
+            application/json:
+              example:
+                data:
+                  - id: u001
+                    dealershipId: d002
+                    name: Admin
+                    email: email@email.com
+                    document: 4666646444
+                    role: admin
+                    status: ACTIVE
+                  - id: u001
+                    dealershipId: d002
+                    name: Admin
+                    email: email@email.com
+                    document: 4666646444
+                    role: admin
+                    status: ACTIVE
+
+  /users/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    put:
+      operationId: updateUser
+      tags: [Users]
+      summary: Update user (clients can have detailed registration)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserUpdate'
+      responses:
+        '200':
+          description: Updated
+    delete:
+      operationId: deleteUser
+      tags: [Users]
+      summary: Delete user
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Deleted
+
+  /users/{id}/contracts:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: listUserContracts
+      tags: [Users]
+      summary: List user contracts (role client)
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: List of contracts
+          content:
+            application/json:
+              example:
+                data:
+                  - contractId: c001
+                    model: "Model X"
+                    startDate: "2025-01-01"
+                    endDate: "2025-12-31"
+                    items: []
+
+  /users/{id}/vehicles:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: listUserVehicles
+      tags: [Users]
+      summary: List user vehicles (role client)
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: List of vehicles
+          content:
+            application/json:
+              example:
+                data:
+                  - vehicleId: v001
+                    status: ACTIVE
+                    activationDate: "2025-01-01"
+                    deactivationDate: null
+
+  /users/{id}/drivers:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: listUserDrivers
+      tags: [Users]
+      summary: List user drivers (role client)
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: List of drivers
+          content:
+            application/json:
+              example:
+                data:
+                  - driverId: d001
+                    name: "Driver XPTO"
+                    vehicles: ["v001","v002"]
+  /clients/fleet:
+    post:
+      summary: Criar cliente PJ (Fleet)
+      tags: [Clients Fleet]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateClientFleet'
+      responses:
+        '201':
+          description: Cliente criado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientFleetResponse'
+
+    get:
+      summary: Listar clientes Fleet
+      tags: [Clients Fleet]
+      responses:
+        '200':
+          description: Lista de clientes
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                   type: array
+                   items:
+                    $ref: '#/components/schemas/ClientFleetResponse'
+
+  /clients/fleet/{id}:
+    get:
+      summary: Buscar cliente Fleet por ID
+      tags: [Clients Fleet]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Cliente encontrado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: 
+                 data:
+                  $ref: '#/components/schemas/ClientFleetResponse'
+    put:
+      summary: Atualizar cliente Fleet
+      tags: [Clients Fleet]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateClientFleet'
+      responses:
+        '200':
+          description: Cliente atualizado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ClientFleetResponse'              
+    delete:
+      summary: Remover cliente Fleet
+      tags: [Clients Fleet]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Cliente removido com sucesso
+
+  /clients/personal:
+    post:
+      summary: Criar cliente PF (Personal)
+      tags: [Clients Personal]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateClientPersonal'
+      responses:
+        '201':
+          description: Cliente criado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientPersonalResponse'
+    get:
+      summary: Listar clientes Personal
+      tags: [Clients Personal]
+      responses:
+        '200':
+          description: Lista de clientes
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                   type: array
+                   items:
+                    $ref: '#/components/schemas/ClientPersonalResponse'
+  /clients/personal/{id}:
+    get:
+      summary: Buscar cliente Personal por ID
+      tags: [Clients Personal]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Cliente encontrado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: 
+                 data:
+                  $ref: '#/components/schemas/ClientPersonalResponse'
+    put:
+      summary: Atualizar cliente Personal
+      tags: [Clients Personal]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateClientPersonal'
+      responses:
+        '200':
+          description: Cliente atualizado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ClientPersonalResponse'              
+    delete:
+      summary: Remover cliente Personal
+      tags: [Clients Personal]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Cliente removido com sucesso
+
+  /roles:
+    get:
+      operationId: listRoles
+      tags: [Roles]
+      summary: List roles
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: List
+          content:
+            application/json:
+              example:
+                data:
+                  - id: admin
+                    name: Administrator
+                  - id: seller
+                    name: Seller
+                  - id: client
+                    name: Client
+                  - id: manager
+                    name: Manager
+                  - id: commercial
+                    name: Commercial    
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+
+    DealerCreate:
+      type: object
+      required: [name, email, dealerNumber]
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        dealerNumber:
+          type: string
+        location:
+          type: string  
+
+    ProspectCreate:
+      type: object
+      required: [companyName, taxId]
+      properties:
+        userId:
+          type: string
+        dealershipId:
+          type: string
+        clientId:
+          type: string  
+        baseMonth:
+          type: string
+        supplier:
+          type: string
+        vehicleAntiquityAtPurchase:
+          type: string
+        proposal:
+          type: string
+        salesRep:
+          type: string
+        dealerOrKinto:
+          type: string
+        industry:
+          type: string
+        quantityRequested:
+          type: integer
+        requestDate:
+          type: string
+          format: date
+        reason:
+          type: string
+        discountOrSurcharge:
+          type: string
+        accessories:
+          type: string
+        priceUpdateIndex:
+          type: string
+        deliveryPriceUpdateCondition:
+          type: string
+        status:
+          type: string  
+
+    ProspectUpdate:
+      type: object
+      properties:
+        taxId:
+          type: string
+        province:
+          type: string
+        city:
+          type: string
+        document:
+          type: string
+        mobilePhone:
+          type: string
+        currentFleetSize:
+          type: integer
+        contractDuration:
+          type: string
+        averageMonthlyKm:
+          type: integer
+        comments:
+          type: string
+        kintoRepresentative:
+          type: string
+        commercialDealer:
+          type: string
+        salesUser:
+          type: string
+        baseMonth:
+          type: string
+        reason:
+          type: string
+        discountOrSurcharge:
+          type: string
+        accessories:
+          type: string
+        priceUpdateIndex:
+          type: string
+        deliveryPriceUpdateCondition:
+          type: string
+        vehicleAntiquityAtPurchase:
+          type: string
+        quantityRequested:
+          type: integer
+        proposal:
+          type: string
+        status:
+          type: string    
+
+    QuotationCreate:
+      type: object
+      required: [prospectId]
+      properties:
+        prospectId:
+          type: string
+        userId:
+          type: string
+        modelAndVersion:
+          type: string
+        model:
+          type: string
+        quotedSAPMaterial:
+          type: string
+        mileage:
+          type: integer
+        contractDuration:
+          type: string
+        usage:
+          type: string
+        maintenanceType:
+          type: string
+        zone:
+          type: string
+        deliveryPlace:
+          type: string
+        vehicleAntiquityAtPurchase:
+          type: string
+        discountOnUsed:
+          type: string
+        paymentCondition:
+          type: string
+        adjustmentTime:
+          type: string
+        earlyTermination:
+          type: string
+        freeMileage:
+          type: string
+        documentControl:
+          type: string
+        genuineAccessories:
+          type: string
+        nonGenuineAccessories:
+          type: string
+        unitPublicPrice:
+          type: string
+        quantityCoversConsumables:
+          type: integer
+        quantityReplacementCovers:
+          type: integer
+        ttlCoversForPrice:
+          type: integer
+        kmForCoverReplacement:
+          type: integer
+        consumables:
+          type: string
+        substituteVehicle:
+          type: string
+
+    QuotationUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+        modelAndVersion:
+          type: string
+        model:
+          type: string
+        quotedSAPMaterial:
+          type: string
+        mileage:
+          type: integer
+        contractDuration:
+          type: string
+        usage:
+          type: string
+        maintenanceType:
+          type: string
+        zone:
+          type: string
+        deliveryPlace:
+          type: string
+        vehicleAntiquityAtPurchase:
+          type: string
+        discountOnUsed:
+          type: string
+        paymentCondition:
+          type: string
+        adjustmentTime:
+          type: string
+        earlyTermination:
+          type: string
+        freeMileage:
+          type: string
+        documentControl:
+          type: string
+        genuineAccessories:
+          type: string
+        nonGenuineAccessories:
+          type: string
+        unitPublicPrice:
+          type: string
+        quantityCoversConsumables:
+          type: integer
+        quantityReplacementCovers:
+          type: integer
+        ttlCoversForPrice:
+          type: integer
+        kmForCoverReplacement:
+          type: integer
+        consumables:
+          type: string
+        substituteVehicle:
+          type: string
+        items:
+          type: object
+          properties:
+            vehicle:
+              type: object
+              properties:
+                identification:
+                  type: object
+                  properties:
+                    model:
+                      type: string
+                      example: "Hilux"
+                    modelVersion:
+                      type: string
+                      example: "Toyota Hilux SRX"
+                    modelYear:
+                      type: integer
+                      example: 2023
+                    manufactureYear:
+                      type: integer
+                      example: 2023
+                    quotedSAPMaterial:
+                      type: string
+                      example: "MAT-001"
+                  required:
+                    - model
+                    - modelVersion
+                    - modelYear
+                    - manufactureYear
+
+                aesthetics:
+                  type: object
+                  properties:
+                    color:
+                      type: string
+                      example: "White"
+                    paintType:
+                      type: string
+                      enum: [SOLID, METALLIC, PEARL]
+                      example: "METALLIC"
+                    licensePlateEnding:
+                      type: string
+                      example: "5"
+
+                armoring:
+                  type: object
+                  properties:
+                    enabled:
+                      type: boolean
+                      example: false
+                    level:
+                      type: string
+                      nullable: true
+                      example: "III-A"
+
+                accessories:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      name:
+                        type: string
+                        example: "Protetor de Caçamba"
+                      category:
+                        type: string
+                        example: "KINTO_SHARE"
+                      unitValue:
+                        type: number
+                        format: double
+                        example: 3200
+                    required:
+                      - name
+                      - unitValue
+
+                tires:
+                  type: object
+                  properties:
+                    replacementQuantity:
+                      type: integer
+                      example: 5
+                    model:
+                      type: string
+                      example: "All-Terrain"
+
+                valuation:
+                  type: object
+                  properties:
+                    tableValue:
+                      type: number
+                      format: double
+                      example: 285000
+                    unitPublicPrice:
+                      type: number
+                      format: double
+                      example: 50000
+                    discountOnUsed:
+                      type: string
+                      example: "5%"
+
+              required:
+                - identification
+                - valuation
+
+            usageDetails:
+              type: object
+              properties:
+                contractTermMonths:
+                  type: integer
+                  example: 48
+                quantity:
+                  type: integer
+                  example: 5
+                mileageAllowanceKmPerMonth:
+                  type: integer
+                  example: 1500
+                usageType:
+                  type: string
+                  enum: [URBAN, SEVERE, COMMERCIAL]
+                  example: "COMMERCIAL"
+                circulationRegion:
+                  type: string
+                  example: "SP Capital"
+              required:
+                - contractTermMonths
+                - quantity
+                - usageType
+
+            servicesAndLogistics:
+              type: object
+              properties:
+                insurance:
+                  type: object
+                  properties:
+                    type:
+                      type: string
+                      enum: [ALL_RISK, CONVENTIONAL, NONE]
+                      example: "ALL_RISK"
+                    deductible:
+                      type: boolean
+                      example: true
+                reserveVehicle:
+                  type: boolean
+                  example: true
+                pickUpAndDelivery:
+                  type: boolean
+                  example: true
+                assistance24h:
+                  type: boolean
+                  example: true
+                fullTelemetry:
+                  type: boolean
+                  example: true
+                vehicleDeliveryLocation:
+                  type: string
+                  example: "Dealer SP"
+
+            financials:
+              type: object
+              properties:
+                monthlyFee:
+                  type: number
+                  format: double
+                  example: 6100
+                downPayment:
+                  type: number
+                  format: double
+                  example: 0
+                interestRate:
+                  type: number
+                  format: double
+                  example: 1.45
+                vpa:
+                  type: number
+                  format: double
+                  example: 0
+              required:
+                - monthlyFee
+                - interestRate
+
+            control:
+              type: object
+              properties:
+                quotationItemId:
+                  type: string
+                  example: "QI-0002"
+                quantity:
+                  type: integer
+                  example: 5
+                status:
+                  type: string
+                  enum: [IN_CONFIGURATION, IN_REVIEW, VALIDATED, UNAVAILABLE]
+                  example: "IN_CONFIGURATION"
+              required:
+                - quotationItemId
+                - quantity
+                - status
+
+          required:
+            - vehicle
+            - usageDetails
+            - servicesAndLogistics
+            - financials
+            - control
+
+
+
+    UserCreate:
+      type: object
+      required: [name, email, roleId]
+      properties:
+        document:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+        roleId:
+          type: string # CUSTOMER, DEALER OU DEALER_MANAGER
+        dealershipId:
+          type: string # STORE_ID
+        dealerManager:
+          type: string # DEALER ID
+
+    UserUpdate:
+      type: object
+      properties:
+        document:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+        roleId:
+          type: string # CUSTOMER, DEALER OU DEALER_MANAGER
+        dealershipId:
+          type: string # STORE_ID
+        dealerManager:
+          type: string # DEALER ID
+
+    CreateClientFleet:
+      type: object
+      required:
+        - cuit
+        - companyName
+      properties:
+        cuit:
+          type: string
+        companyName:
+          type: string
+        legalName:
+          type: string
+        industry:
+          type: string
+        clientType: 
+          type: string
+        kind: 
+          enum:
+            - fleet
+        addresses:
+          type: array
+          items:
+            $ref: '#/components/schemas/Addresses'
+        contacts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Contact'
+        fleet:
+          type: array
+          items:
+            $ref: '#/components/schemas/Fleet'    
+
+    ClientFleetResponse:
+      allOf:
+        - $ref: '#/components/schemas/CreateClientFleet'
+        - type: object
+          properties:
+            id:
+              type: string
+              format: string
+              
+    Addresses:
+      type: object
+      properties:
+        surname:
+         type: string
+        street:
+          type: string
+        number:
+          type: string
+        complement:
+          type: string
+        neighborhood:
+          type: string
+        city:
+          type: string
+        state:
+          type: string
+        zipCode:
+          type: string
+        country:
+          type: string
+
+    Contact:
+      type: object
+      properties:
+        name:
+          type: string
+        role:
+          type: string
+          enum:
+            - manager_fleet
+            - financial
+            - commercial
+        dni:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        accessClientPortal:
+          type: boolean
+        receivesEmails:
+          type: boolean
+        receivesCalls:
+          type: boolean
+
+    ContactPersonal: 
+      type: object
+      properties:
+        name:
+          type: string
+        parentalBond:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        receivesEmails:
+          type: boolean
+        receivesCalls:
+          type: boolean
+
+    Fleet:
+     type: object 
+     properties:
+        type:
+          type: string
+          enum:
+            - entrada
+            - ejecutivo
+            - lujo
+            - operativa
+        ownQuantity:
+          type: number
+        financedQuantity:
+          type: number
+        outsourcedQuantity:
+          type: number
+        outsourcedContractEnd:
+          type: string
+
+    CreateClientPersonal:
+           type: object
+           required:
+            - name
+            - dni
+           properties:
+            dni:
+             type: string
+            name:
+             type: string
+            birthDate:
+             type: string
+            gender:
+              type: string
+            clientType: 
+              type: string
+            kind:
+             enum:
+              - personal
+            motherName:
+              type: string
+            addresses:
+             type: array
+             items:
+                $ref: '#/components/schemas/Addresses'
+            contacts:
+              type: array
+              items:
+                $ref: '#/components/schemas/ContactPersonal'
+    ClientPersonalResponse:
+      allOf:
+        - $ref: '#/components/schemas/CreateClientPersonal'
+        - type: object
+          properties:
+            id:
+              type: string
+              format: string
+              
